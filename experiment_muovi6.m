@@ -739,6 +739,10 @@ title(ax_t, sprintf('%s — %s @ %d%% MVC — FOLLOW THE LINE', ...
 drawnow;
 flush(tcpSocket);
 
+% --- trigger high: recording started ---
+GetSetCmd = [7, CRC8(7,1)];
+write(tcpSocket, GetSetCmd, 'uint8');
+
 % preallocate history
 user_force_hist = NaN(1, n_steps);
 
@@ -817,6 +821,11 @@ end
 
 title(ax_t, 'Task complete.', 'Color',colours.text,'FontSize',13);
 drawnow;
+
+% --- trigger low: recording stopped ---
+GetSetCmd = [6, CRC8(6,1)];
+write(tcpSocket, GetSetCmd, 'uint8');
+
 close(task_fig);   % <-- add here
 task_force = task_force(:, 1:col-1);
 task_emg   = task_emg(:,   1:col-1);
